@@ -11,7 +11,7 @@ import { AccessDenied } from "@/components/shared/access-denied";
 import { SystemState } from "@/components/shared/system-state";
 import { useWorkspace } from "@/features/workspaces/hooks";
 import { useSession } from "@/providers/session-provider";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, isNonRetryable } from "@/lib/api/errors";
 import type { Workspace } from "@/lib/api/types";
 import { OBJECT_ID_PATTERN } from "@/lib/navigation";
 
@@ -61,7 +61,8 @@ export function WorkspaceGate({ children, workspaceId: explicitId }: { children:
 
   if (!valid) return <WorkspaceNotFound />;
   if (query.isPending) return <PageSkeleton />;
-  if (query.isError) {
+  // A failed background refetch keeps the loaded data on screen, unless access was lost.
+  if (query.isLoadingError || isNonRetryable(query.error)) {
     if (query.error instanceof ApiError && query.error.kind === "not_found") return <WorkspaceNotFound />;
     if (query.error instanceof ApiError && query.error.kind === "forbidden") return <AccessDenied />;
     return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/endpoints";
 import { queryKeys, type WorkspaceListFilters } from "@/lib/query/keys";
@@ -38,6 +39,7 @@ export function useUpdateWebhook(workspaceId: string) {
       api.workspaces.updateWebhook(workspaceId, changes).then((r) => r.data),
     onSuccess: (workspace: Workspace) => {
       queryClient.setQueryData(queryKeys.workspace(workspaceId), workspace);
+      toast.success("Webhook configuration saved.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspacesAll() });
     },
   });

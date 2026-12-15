@@ -83,7 +83,7 @@ export function WorkspaceSelection() {
                 <Skeleton key={i} className="h-36" />
               ))}
             </div>
-          ) : query.isError ? (
+          ) : query.isLoadingError ? (
             <div className="rounded-lg border border-border bg-surface">
               <ErrorState error={query.error} onRetry={() => query.refetch()} retrying={query.isFetching} />
             </div>

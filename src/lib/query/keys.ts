@@ -64,9 +64,13 @@ export function workspaceIdOfKey(key: readonly unknown[]): string | null {
 
 /**
  * placeholderData helper for paginated lists: keeps the previous page while
- * the next one loads, but only within the same workspace.
+ * the next one loads, but only within the same workspace. Usage:
+ *   placeholderData: (prev, prevQuery) => keepPreviousWithinWorkspace(workspaceId, prev, prevQuery)
  */
-export function keepPreviousWithinWorkspace<T>(workspaceId: string) {
-  return (previous: T | undefined, previousQuery?: { queryKey: readonly unknown[] }) =>
-    previousQuery && workspaceIdOfKey(previousQuery.queryKey) === workspaceId ? previous : undefined;
+export function keepPreviousWithinWorkspace<T>(
+  workspaceId: string,
+  previous: T | undefined,
+  previousQuery?: { queryKey: readonly unknown[] },
+): T | undefined {
+  return previousQuery && workspaceIdOfKey(previousQuery.queryKey) === workspaceId ? previous : undefined;
 }
